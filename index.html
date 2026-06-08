@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vocabulary Quest ESL Game</title>
+  <style>
+    :root{
+      --bg1:#7dd3fc;
+      --bg2:#c4b5fd;
+      --bg3:#fde68a;
+      --ink:#16324f;
+      --white:#ffffff;
+      --card:#ffffffee;
+      --blue:#2563eb;
+      --green:#16a34a;
+      --orange:#f97316;
+      --pink:#db2777;
+      --purple:#7c3aed;
+      --red:#dc2626;
+      --yellow:#facc15;
+      --shadow: 0 16px 35px rgba(31,41,55,.20);
+      --soft-shadow: 0 8px 20px rgba(31,41,55,.15);
+      --radius: 26px;
+    }
+
+    *{box-sizing:border-box;}
+    html,body{height:100%; margin:0; font-family: "Trebuchet MS", Arial, sans-serif; color:var(--ink); overflow:hidden;}
+    body{
+      background:
+        radial-gradient(circle at 10% 20%, rgba(255,255,255,.65) 0 5%, transparent 6%),
+        radial-gradient(circle at 88% 14%, rgba(255,255,255,.55) 0 6%, transparent 7%),
+        linear-gradient(135deg, var(--bg1), var(--bg2) 55%, var(--bg3));
+    }
+    button,input,select,textarea{font-family:inherit;}
+    button{cursor:pointer; border:none;}
+    .hidden{display:none!important;}
+
+    .app{position:relative; min-height:100%; overflow:hidden;}
+    .bg-decor{position:absolute; inset:0; pointer-events:none; overflow:hidden; z-index:0;}
+    .cloud{position:absolute; background:white; border-radius:50px; opacity:.82; filter:drop-shadow(0 8px 12px rgba(0,0,0,.08)); animation:float 12s ease-in-out infinite;}
+    .cloud:before,.cloud:after{content:""; position:absolute; background:white; border-radius:50%;}
+    .cloud.c1{width:160px;height:45px;left:6%;top:9%;}
+    .cloud.c1:before{width:65px;height:65px;left:22px;bottom:13px}.cloud.c1:after{width:85px;height:85px;right:22px;bottom:7px}
+    .cloud.c2{width:130px;height:38px;right:8%;top:17%; animation-delay:-3s;}
+    .cloud.c2:before{width:55px;height:55px;left:18px;bottom:12px}.cloud.c2:after{width:70px;height:70px;right:18px;bottom:7px}
+    .hill{position:absolute; bottom:-80px; width:55vw; height:190px; border-radius:50% 50% 0 0; opacity:.45;}
+    .hill.h1{left:-10vw;background:#22c55e}.hill.h2{right:-10vw;background:#84cc16}
+    .sparkle{position:absolute; font-size:28px; animation:twinkle 2.5s ease-in-out infinite; opacity:.75;}
+    .s1{left:17%;top:34%;}.s2{right:20%;top:33%;animation-delay:.8s}.s3{left:75%;bottom:23%;animation-delay:1.4s}
+    @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(18px)}}
+    @keyframes twinkle{0%,100%{transform:scale(.8) rotate(0);opacity:.4}50%{transform:scale(1.25) rotate(12deg);opacity:1}}
+
+    .screen{position:absolute; inset:0; z-index:1; display:flex; align-items:center; justify-content:center; padding:18px; overflow:auto;}
+    .panel{width:min(1120px, 96vw); max-height:96vh; overflow:auto; background:var(--card); border:5px solid rgba(255,255,255,.85); border-radius:var(--radius); box-shadow:var(--shadow); padding:clamp(18px,3vw,36px); backdrop-filter: blur(8px);}
+    .menu-card{text-align:center; width:min(900px,96vw);}
+    .logo-row{display:flex; justify-content:center; gap:18px; align-items:center; flex-wrap:wrap; margin-bottom:8px;}
+    .mascot{width:120px;height:120px; border-radius:34px; background:linear-gradient(135deg,#fef3c7,#bfdbfe); display:grid; place-items:center; box-shadow:var(--soft-shadow); animation:bounce 2s infinite ease-in-out; border:4px solid white; font-size:64px;}
+    @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+    h1{font-size:clamp(36px,7vw,72px); margin:8px 0; line-height:.98; color:#123b6d; letter-spacing:-1px;}
+    h2{font-size:clamp(26px,4vw,44px); margin:0 0 12px; color:#123b6d;}
+    .subtitle{font-size:clamp(20px,3vw,30px); font-weight:800; color:#7c2d12; margin:10px 0 24px;}
+    .credit{font-weight:800; font-size:clamp(13px,1.9vw,17px); margin-top:22px; color:#334155;}
+    .button-grid{display:grid; grid-template-columns:repeat(2,minmax(180px,1fr)); gap:16px; margin:22px auto; max-width:620px;}
+    .btn{border-radius:22px; min-height:64px; padding:14px 22px; color:white; font-size:clamp(18px,2.4vw,25px); font-weight:900; box-shadow:0 8px 0 rgba(0,0,0,.16), var(--soft-shadow); transition:.15s transform,.15s filter; display:inline-flex; align-items:center; justify-content:center; gap:10px;}
+    .btn:hover{transform:translateY(-3px); filter:brightness(1.05)}
+    .btn:active{transform:translateY(3px); box-shadow:0 3px 0 rgba(0,0,0,.16)}
+    .btn-blue{background:linear-gradient(135deg,#2563eb,#06b6d4)}
+    .btn-green{background:linear-gradient(135deg,#16a34a,#84cc16)}
+    .btn-purple{background:linear-gradient(135deg,#7c3aed,#db2777)}
+    .btn-orange{background:linear-gradient(135deg,#f97316,#facc15); color:#64240b}
+    .btn-red{background:linear-gradient(135deg,#dc2626,#f97316)}
+    .btn-gray{background:linear-gradient(135deg,#475569,#94a3b8)}
+    .btn-small{min-height:44px; font-size:16px; border-radius:16px; padding:10px 14px; box-shadow:0 5px 0 rgba(0,0,0,.14)}
+
+    .topbar{display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:16px;}
+    .row{display:flex; gap:12px; flex-wrap:wrap; align-items:center;}
+    .grid-2{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+    .grid-3{display:grid; grid-template-columns:repeat(3,1fr); gap:12px;}
+    .card{background:#fff; border:3px solid #e0f2fe; border-radius:22px; padding:16px; box-shadow:var(--soft-shadow);}
+    label{display:block; font-weight:900; color:#1e3a8a; margin:8px 0 6px; font-size:16px;}
+    input,select,textarea{width:100%; padding:12px 14px; border:3px solid #bfdbfe; border-radius:16px; font-size:17px; outline:none; background:#f8fafc; color:#0f172a;}
+    textarea{resize:vertical; min-height:70px;}
+    input:focus,select:focus,textarea:focus{border-color:#2563eb; background:white;}
+    .set-list{display:grid; gap:10px; max-height:360px; overflow:auto; padding-right:4px;}
+    .set-item{display:flex; gap:8px; align-items:center; justify-content:space-between; background:#f0f9ff; border:3px solid #bae6fd; border-radius:18px; padding:12px;}
+    .set-title{font-weight:900; font-size:18px;}.muted{color:#64748b; font-weight:700; font-size:14px;}
+    .word-form{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+    .word-list{max-height:280px; overflow:auto; display:grid; gap:8px;}
+    .word-item{display:grid; grid-template-columns:auto 1fr auto; gap:10px; align-items:center; padding:10px; border-radius:16px; background:#fefce8; border:2px solid #fde68a;}
+    .word-icon{font-size:30px; min-width:42px; text-align:center}.word-main{font-weight:900}.word-def{font-size:14px;color:#64748b;font-weight:700}
+
+    .setup-grid{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+    .team-name-fields{display:grid; grid-template-columns:repeat(2,1fr); gap:10px;}
+
+    .game-wrap{width:min(1220px,98vw); height:min(94vh,900px); background:var(--card); border-radius:30px; border:5px solid white; box-shadow:var(--shadow); display:grid; grid-template-rows:auto 1fr; overflow:hidden;}
+    .game-header{padding:12px 16px; background:linear-gradient(90deg,#e0f2fe,#fef3c7,#ede9fe); display:grid; grid-template-columns:1.3fr auto 1.3fr; gap:12px; align-items:center; border-bottom:4px solid white;}
+    .pill{background:white; border:3px solid #bfdbfe; border-radius:999px; padding:10px 14px; font-weight:900; box-shadow:var(--soft-shadow); text-align:center;}
+    .timer{font-size:clamp(22px,3vw,34px); color:#dc2626; min-width:130px;}
+    .game-body{display:grid; grid-template-columns:1fr 280px; gap:14px; padding:14px; min-height:0;}
+    .question-area{display:grid; grid-template-rows:auto auto 1fr; gap:12px; min-width:0;}
+    .vocab-card{background:linear-gradient(135deg,#ffffff,#ecfeff); border:5px solid #bae6fd; border-radius:28px; box-shadow:var(--soft-shadow); padding:18px; text-align:center; min-height:220px; display:flex; flex-direction:column; align-items:center; justify-content:center; position:relative; overflow:hidden;}
+    .vocab-card:before{content:""; position:absolute; inset:-40%; background:radial-gradient(circle,rgba(250,204,21,.18),transparent 55%); animation:spin 15s linear infinite;}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .mode-label{position:relative; z-index:1; display:inline-block; background:#7c3aed; color:white; padding:8px 14px; border-radius:999px; font-weight:900; margin-bottom:10px;}
+    .prompt-icon{position:relative; z-index:1; font-size:clamp(58px,9vw,110px); line-height:1; margin:4px 0;}
+    .prompt-image{max-width:180px; max-height:130px; border-radius:22px; object-fit:cover; border:4px solid white; box-shadow:var(--soft-shadow); position:relative; z-index:1;}
+    .prompt-text{position:relative; z-index:1; font-size:clamp(28px,5vw,54px); font-weight:1000; color:#123b6d; margin:8px 0; overflow-wrap:anywhere;}
+    .prompt-sub{position:relative; z-index:1; font-size:clamp(18px,2.5vw,26px); font-weight:900; color:#475569; max-width:900px;}
+    .answers{display:grid; grid-template-columns:repeat(2,1fr); gap:14px;}
+    .answer-btn{min-height:86px; background:white; border:5px solid #bfdbfe; border-radius:24px; padding:14px; font-size:clamp(19px,2.5vw,28px); color:#0f172a; font-weight:1000; box-shadow:0 8px 0 #bfdbfe, var(--soft-shadow); transition:.14s; display:flex; align-items:center; justify-content:center; text-align:center; overflow-wrap:anywhere;}
+    .answer-btn:hover{transform:translateY(-3px); border-color:#38bdf8}.answer-btn:active{transform:translateY(4px); box-shadow:0 3px 0 #bfdbfe}
+    .answer-btn.correct{background:#dcfce7;border-color:#22c55e; box-shadow:0 8px 0 #16a34a}.answer-btn.wrong{background:#fee2e2;border-color:#ef4444; box-shadow:0 8px 0 #dc2626}
+    .keytag{font-size:16px; background:#dbeafe; color:#1d4ed8; padding:6px 9px; border-radius:10px; margin-right:8px; white-space:nowrap;}
+    .leaderboard{background:#fff; border:4px solid #fde68a; border-radius:26px; padding:12px; box-shadow:var(--soft-shadow); overflow:auto;}
+    .leaderboard h3{margin:4px 0 10px; text-align:center; font-size:26px; color:#92400e;}
+    .team-score{border-radius:18px; border:3px solid #e2e8f0; background:#f8fafc; padding:10px; margin-bottom:10px; transition:.2s;}
+    .team-score.active{background:#eff6ff; border-color:#2563eb; transform:scale(1.02);}
+    .team-row{display:flex; justify-content:space-between; gap:8px; align-items:center; font-weight:1000; font-size:18px;}
+    .stars{font-size:20px; line-height:1.25; margin-top:6px; word-break:break-word;}
+    .feedback{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); background:white; border:5px solid #facc15; border-radius:30px; box-shadow:var(--shadow); padding:22px 32px; font-size:clamp(30px,5vw,60px); font-weight:1000; z-index:20; text-align:center; pointer-events:none; animation:pop .85s ease-out forwards;}
+    @keyframes pop{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}35%{transform:translate(-50%,-50%) scale(1.08);opacity:1}100%{transform:translate(-50%,-60%) scale(1);opacity:0}}
+    .flying-star{position:fixed; z-index:30; font-size:32px; pointer-events:none; animation:fly .8s ease-in forwards;}
+    @keyframes fly{to{transform:translate(var(--dx),var(--dy)) scale(.4) rotate(360deg); opacity:0}}
+
+    .results-list{display:grid; gap:12px; margin:20px auto; max-width:720px;}
+    .result-row{display:flex; justify-content:space-between; align-items:center; gap:12px; background:#fff; border:3px solid #bae6fd; border-radius:18px; padding:14px 18px; font-size:22px; font-weight:1000;}
+    .winner{font-size:clamp(32px,5vw,58px); color:#b45309; text-align:center; font-weight:1000; margin:12px 0;}
+    .confetti{position:fixed; top:-20px; width:12px; height:18px; z-index:50; pointer-events:none; animation:fall 2.3s linear forwards; border-radius:3px;}
+    @keyframes fall{to{transform:translateY(110vh) rotate(720deg); opacity:.9}}
+
+    .modal{position:fixed; inset:0; z-index:100; display:flex; align-items:center; justify-content:center; background:rgba(15,23,42,.45); padding:18px;}
+    .modal-card{background:white; border-radius:24px; padding:24px; box-shadow:var(--shadow); width:min(460px,95vw); border:4px solid #bfdbfe; text-align:center;}
+    .modal-card p{font-size:20px; font-weight:800;}
+    .instructions{font-size:18px; line-height:1.55; font-weight:700;}
+    .instructions li{margin:8px 0;}
+    .instructions strong{color:#1d4ed8;}
+
+    @media (max-width: 860px){
+      html,body{overflow:auto;}
+      .screen{position:relative; min-height:100vh; overflow:visible;}
+      .button-grid,.grid-2,.setup-grid,.word-form{grid-template-columns:1fr;}
+      .game-wrap{height:auto; min-height:100vh; border-radius:0; width:100vw;}
+      .game-header{grid-template-columns:1fr;}
+      .game-body{grid-template-columns:1fr;}
+      .leaderboard{order:-1;}
+      .answers{grid-template-columns:1fr;}
+      .team-name-fields{grid-template-columns:1fr;}
+      .panel{max-height:none;}
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="bg-decor" aria-hidden="true">
+      <div class="cloud c1"></div><div class="cloud c2"></div>
+      <div class="hill h1"></div><div class="hill h2"></div>
+      <div class="sparkle s1">⭐</div><div class="sparkle s2">✨</div><div class="sparkle s3">🌟</div>
+    </div>
+
+    <section id="mainScreen" class="screen">
+      <div class="panel menu-card">
+        <div class="logo-row"><div class="mascot">🧭</div><div class="mascot">📚</div><div class="mascot">🏆</div></div>
+        <h1>Vocabulary Quest ESL Game</h1>
+        <div class="subtitle">Learn Words. Build Confidence. Play and Win!</div>
+        <div class="button-grid">
+          <button class="btn btn-blue" onclick="openSetup()">▶ Play Game</button>
+          <button class="btn btn-green" onclick="openTeacherPanel()">🧑‍🏫 Teacher Panel</button>
+          <button class="btn btn-purple" onclick="showScreen('howScreen')">❔ How to Play</button>
+          <button id="soundBtn" class="btn btn-orange" onclick="toggleSound()">🔊 Sound On</button>
+        </div>
+        <div class="credit">Designed by Kim Oyda (Fb: Kim Oyda | TikTok: @kimoyda456)</div>
+      </div>
+    </section>
+
+    <section id="teacherScreen" class="screen hidden">
+      <div class="panel">
+        <div class="topbar">
+          <h2>🧑‍🏫 Teacher Panel</h2>
+          <div class="row">
+            <button class="btn btn-gray btn-small" onclick="showScreen('mainScreen')">🏠 Main Menu</button>
+            <button class="btn btn-red btn-small" onclick="confirmClearAll()">🗑 Clear All Data</button>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Saved Vocabulary Sets</h3>
+            <p class="muted">You can save up to 6 vocabulary classes/sets. Data is saved in this browser using localStorage.</p>
+            <div id="setList" class="set-list"></div>
+            <button class="btn btn-blue btn-small" style="margin-top:12px;width:100%" onclick="newSet()">➕ New Vocabulary Set</button>
+          </div>
+          <div class="card">
+            <h3 id="editorTitle">Create Vocabulary Set</h3>
+            <label>Class / Set Name</label>
+            <input id="setName" placeholder="Example: Grade 3 Food Words" />
+            <hr style="border:none;border-top:3px dashed #cbd5e1;margin:16px 0">
+            <h3>Add Vocabulary Word</h3>
+            <div class="word-form">
+              <div><label>Word</label><input id="wordInput" placeholder="Apple" /></div>
+              <div><label>Meaning / Definition</label><input id="meaningInput" placeholder="a red or green fruit" /></div>
+              <div><label>Image URL or Emoji/Icon</label><input id="imageInput" placeholder="🍎 or image URL" /></div>
+              <div><label>Incorrect Choice 1</label><input id="wrong1Input" placeholder="Banana" /></div>
+              <div><label>Incorrect Choice 2</label><input id="wrong2Input" placeholder="Chair" /></div>
+              <div><label>Incorrect Choice 3</label><input id="wrong3Input" placeholder="Dog" /></div>
+            </div>
+            <button class="btn btn-green btn-small" style="margin:14px 0;width:100%" onclick="addWordToDraft()">➕ Add Word to Set</button>
+            <h3>Words in This Set</h3>
+            <div id="draftWordList" class="word-list"></div>
+            <div class="row" style="margin-top:14px">
+              <button class="btn btn-blue btn-small" onclick="saveDraftSet()">💾 Save Vocabulary Set</button>
+              <button class="btn btn-gray btn-small" onclick="newSet()">Reset Editor</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="setupScreen" class="screen hidden">
+      <div class="panel">
+        <div class="topbar">
+          <h2>⚙ Game Setup</h2>
+          <button class="btn btn-gray btn-small" onclick="showScreen('mainScreen')">🏠 Back to Main Menu</button>
+        </div>
+        <div class="setup-grid">
+          <div class="card">
+            <label>Vocabulary Set / Class</label>
+            <select id="setupSet"></select>
+            <label>Game Mode</label>
+            <select id="setupMode">
+              <option value="picture">Picture to Word</option>
+              <option value="meaning">Word to Meaning</option>
+              <option value="spelling">Spelling Challenge</option>
+              <option value="mixed">Mixed Modes</option>
+            </select>
+            <label>Number of Teams</label>
+            <select id="setupTeams" onchange="renderTeamFields()">
+              <option>1</option><option selected>2</option><option>3</option><option>4</option>
+            </select>
+            <label>Game Timer</label>
+            <select id="setupTimer">
+              <option value="180">3 minutes</option>
+              <option value="300" selected>5 minutes</option>
+              <option value="600">10 minutes</option>
+              <option value="900">15 minutes</option>
+              <option value="1200">20 minutes</option>
+            </select>
+          </div>
+          <div class="card">
+            <h3>Team Names</h3>
+            <div id="teamFields" class="team-name-fields"></div>
+            <p class="muted">Laptop keyboard for Team 1: Q, W, E, R for choices A, B, C, D. Mouse click and touchscreen tap also work.</p>
+          </div>
+        </div>
+        <div class="row" style="justify-content:center;margin-top:18px">
+          <button class="btn btn-green" onclick="startGame()">🚀 Start Game</button>
+          <button class="btn btn-purple" onclick="showScreen('howScreen')">❔ How to Play</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="gameScreen" class="screen hidden">
+      <div class="game-wrap">
+        <div class="game-header">
+          <div class="pill" id="turnPill">Current Turn: Team 1</div>
+          <div class="pill timer" id="timerPill">05:00</div>
+          <div class="row" style="justify-content:flex-end">
+            <div class="pill" id="progressPill">Question 1</div>
+            <button class="btn btn-red btn-small" onclick="confirmEndGame()">End Game</button>
+          </div>
+        </div>
+        <div class="game-body">
+          <div class="question-area">
+            <div class="vocab-card" id="questionCard">
+              <div class="mode-label" id="modeLabel">Picture to Word</div>
+              <div id="promptVisual" class="prompt-icon">🍎</div>
+              <div id="promptText" class="prompt-text">Choose the correct word.</div>
+              <div id="promptSub" class="prompt-sub">Tap the best answer.</div>
+            </div>
+            <div class="pill" id="questionTimer">Answer quickly! 10 seconds for +5 stars</div>
+            <div id="answers" class="answers"></div>
+          </div>
+          <aside class="leaderboard">
+            <h3>⭐ Leaderboard</h3>
+            <div id="scoreBoard"></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section id="resultScreen" class="screen hidden">
+      <div class="panel menu-card">
+        <h2>🎉 Final Leaderboard</h2>
+        <div id="winnerText" class="winner"></div>
+        <div id="finalScores" class="results-list"></div>
+        <div class="button-grid">
+          <button class="btn btn-blue" onclick="openSetup()">🔁 Play Again</button>
+          <button class="btn btn-green" onclick="showScreen('mainScreen')">🏠 Main Menu</button>
+          <button class="btn btn-purple" onclick="openTeacherPanel()">🧑‍🏫 Teacher Panel</button>
+          <button class="btn btn-orange" onclick="showScreen('howScreen')">❔ How to Play</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="howScreen" class="screen hidden">
+      <div class="panel">
+        <div class="topbar"><h2>❔ How to Play</h2><button class="btn btn-gray btn-small" onclick="showScreen('mainScreen')">🏠 Main Menu</button></div>
+        <div class="card instructions">
+          <ol>
+            <li><strong>Objective:</strong> Students practice English vocabulary by matching pictures, words, meanings, and correct spellings.</li>
+            <li><strong>Choose a vocabulary set:</strong> Click <strong>Play Game</strong>, then select a saved vocabulary class. If no class is saved, the game uses the default beginner ESL set.</li>
+            <li><strong>Select a game mode:</strong> Use <strong>Picture to Word</strong>, <strong>Word to Meaning</strong>, <strong>Spelling Challenge</strong>, or <strong>Mixed Modes</strong>.</li>
+            <li><strong>Choose teams:</strong> Select 1 to 4 teams and type team names. Teams take turns automatically after every question.</li>
+            <li><strong>Answer questions:</strong> Read the prompt and tap one of the four large choices. Laptop users can use Q, W, E, and R for choices A, B, C, and D.</li>
+            <li><strong>Scoring:</strong> A correct answer within 10 seconds earns <strong>+5 stars</strong>. A correct answer after 10 seconds earns <strong>+3 stars</strong>. Wrong answers or no answers earn <strong>0 stars</strong>.</li>
+            <li><strong>Winner:</strong> When time ends or the teacher clicks <strong>End Game</strong>, the team with the most stars wins.</li>
+            <li><strong>Teacher customization:</strong> Open the <strong>Teacher Panel</strong> to create, edit, and delete vocabulary sets. Add the word, meaning, emoji or image URL, and three incorrect choices. Save up to 6 sets in the browser.</li>
+          </ol>
+          <p><strong>Tip:</strong> Use emojis for offline games or image URLs if you will play online with internet access.</p>
+        </div>
+      </div>
+    </section>
+
+    <div id="modal" class="modal hidden"><div class="modal-card"><h2 id="modalTitle">Confirm</h2><p id="modalText">Are you sure?</p><div class="row" style="justify-content:center"><button id="modalYes" class="btn btn-red btn-small">Yes</button><button class="btn btn-gray btn-small" onclick="closeModal()">Cancel</button></div></div></div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'vocabQuestESLSets_v1';
+    const defaultSet = {
+      id:'default-beginner', name:'Default Beginner ESL Words', locked:true,
+      words:[
+        {word:'Apple',meaning:'a red or green fruit',image:'🍎',wrong:['Dog','Book','Chair']},
+        {word:'Dog',meaning:'a friendly animal',image:'🐶',wrong:['Sun','Pencil','Water']},
+        {word:'School',meaning:'a place where students learn',image:'🏫',wrong:['House','Apple','Run']},
+        {word:'Book',meaning:'something we read',image:'📘',wrong:['Chair','Dog','Water']},
+        {word:'Chair',meaning:'something we sit on',image:'🪑',wrong:['School','Friend','Big']},
+        {word:'Teacher',meaning:'a person who helps students learn',image:'🧑‍🏫',wrong:['Apple','House','Small']},
+        {word:'Water',meaning:'something we drink',image:'💧',wrong:['Book','Pencil','Sun']},
+        {word:'Happy',meaning:'feeling good',image:'😊',wrong:['Small','Run','Chair']},
+        {word:'Run',meaning:'to move fast',image:'🏃',wrong:['Read','Sleep','Drink']},
+        {word:'Big',meaning:'large in size',image:'🐘',wrong:['Small','Happy','Water']},
+        {word:'Small',meaning:'little in size',image:'🐜',wrong:['Big','Teacher','School']},
+        {word:'House',meaning:'a place where people live',image:'🏠',wrong:['Dog','Pencil','Book']},
+        {word:'Sun',meaning:'the bright star in the sky',image:'☀️',wrong:['Water','School','Friend']},
+        {word:'Pencil',meaning:'something we use for writing',image:'✏️',wrong:['Apple','Chair','Dog']},
+        {word:'Friend',meaning:'someone we like and trust',image:'🧑‍🤝‍🧑',wrong:['Water','Sun','Small']}
+      ]
+    };
+
+    let soundOn = true;
+    let sets = [];
+    let editingId = null;
+    let draftWords = [];
+    let game = null;
+    let gameInterval = null;
+    let questionInterval = null;
+    let questionStart = 0;
+    let answerLocked = false;
+    const screens = ['mainScreen','teacherScreen','setupScreen','gameScreen','resultScreen','howScreen'];
+
+    function loadSets(){
+      try{ sets = JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }catch(e){ sets=[]; }
+    }
+    function saveSets(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(sets)); }
+    function allSets(){ return [defaultSet, ...sets]; }
+    function showScreen(id){
+      screens.forEach(s=>document.getElementById(s).classList.add('hidden'));
+      document.getElementById(id).classList.remove('hidden');
+    }
+    function playTone(type='click'){
+      if(!soundOn) return;
+      try{
+        const ctx = new (window.AudioContext||window.webkitAudioContext)();
+        const osc = ctx.createOscillator(); const gain = ctx.createGain();
+        let freq = 420, dur = .09;
+        if(type==='correct'){freq=760;dur=.16}
+        if(type==='wrong'){freq=170;dur=.22}
+        if(type==='warn'){freq=980;dur=.08}
+        if(type==='win'){freq=620;dur=.28}
+        osc.type = type==='wrong'?'sawtooth':'sine'; osc.frequency.value=freq;
+        gain.gain.setValueAtTime(.08, ctx.currentTime); gain.gain.exponentialRampToValueAtTime(.001, ctx.currentTime+dur);
+        osc.connect(gain); gain.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime+dur);
+        if(type==='win') setTimeout(()=>playTone('correct'),160);
+      }catch(e){}
+    }
+    document.addEventListener('click', e=>{ if(e.target.closest('button')) playTone('click'); });
+    function toggleSound(){ soundOn=!soundOn; document.getElementById('soundBtn').textContent = soundOn?'🔊 Sound On':'🔇 Sound Off'; }
+
+    function openTeacherPanel(){ loadSets(); renderSetList(); newSet(false); showScreen('teacherScreen'); }
+    function renderSetList(){
+      const list=document.getElementById('setList'); list.innerHTML='';
+      if(!sets.length){list.innerHTML='<div class="muted">No custom sets yet. The default ESL set is always available.</div>';return;}
+      sets.forEach(s=>{
+        const div=document.createElement('div'); div.className='set-item';
+        div.innerHTML=`<div><div class="set-title">${escapeHtml(s.name)}</div><div class="muted">${s.words.length} words</div></div>
+          <div class="row"><button class="btn btn-blue btn-small" onclick="editSet('${s.id}')">Edit</button><button class="btn btn-red btn-small" onclick="confirmDeleteSet('${s.id}')">Delete</button></div>`;
+        list.appendChild(div);
+      });
+    }
+    function newSet(clear=true){
+      editingId=null; draftWords=[]; document.getElementById('editorTitle').textContent='Create Vocabulary Set';
+      document.getElementById('setName').value=''; clearWordInputs(); renderDraftWords();
+    }
+    function editSet(id){
+      const s=sets.find(x=>x.id===id); if(!s) return;
+      editingId=id; draftWords=JSON.parse(JSON.stringify(s.words));
+      document.getElementById('editorTitle').textContent='Edit Vocabulary Set'; document.getElementById('setName').value=s.name; renderDraftWords();
+    }
+    function clearWordInputs(){ ['wordInput','meaningInput','imageInput','wrong1Input','wrong2Input','wrong3Input'].forEach(id=>document.getElementById(id).value=''); }
+    function addWordToDraft(){
+      const word=val('wordInput'), meaning=val('meaningInput'), image=val('imageInput'), w1=val('wrong1Input'), w2=val('wrong2Input'), w3=val('wrong3Input');
+      if(!word||!meaning||!image||!w1||!w2||!w3){ alert('Please complete the word, meaning, image/emoji, and 3 incorrect choices.'); return; }
+      draftWords.push({word,meaning,image,wrong:[w1,w2,w3]}); clearWordInputs(); renderDraftWords();
+    }
+    function renderDraftWords(){
+      const box=document.getElementById('draftWordList'); box.innerHTML='';
+      if(!draftWords.length){ box.innerHTML='<div class="muted">No words added yet.</div>'; return; }
+      draftWords.forEach((w,i)=>{
+        const div=document.createElement('div'); div.className='word-item';
+        div.innerHTML=`<div class="word-icon">${isUrl(w.image)?'🖼️':escapeHtml(w.image)}</div><div><div class="word-main">${escapeHtml(w.word)}</div><div class="word-def">${escapeHtml(w.meaning)}</div></div><button class="btn btn-red btn-small" onclick="removeDraftWord(${i})">Remove</button>`;
+        box.appendChild(div);
+      });
+    }
+    function removeDraftWord(i){ draftWords.splice(i,1); renderDraftWords(); }
+    function saveDraftSet(){
+      const name=val('setName');
+      if(!name){alert('Please add a class/set name.');return;}
+      if(draftWords.length<4){alert('Please add at least 4 vocabulary words for a good game.');return;}
+      if(!editingId && sets.length>=6){alert('You can save up to 6 vocabulary sets only.');return;}
+      if(editingId){ const s=sets.find(x=>x.id===editingId); s.name=name; s.words=draftWords; }
+      else{ sets.push({id:'set-'+Date.now(), name, words:draftWords}); }
+      saveSets(); renderSetList(); alert('Vocabulary set saved successfully!'); newSet();
+    }
+    function confirmDeleteSet(id){ showConfirm('Delete Set','Delete this vocabulary set?',()=>{sets=sets.filter(s=>s.id!==id);saveSets();renderSetList();newSet();}); }
+    function confirmClearAll(){ showConfirm('Clear All Data','This will delete all custom vocabulary sets saved in this browser. Continue?',()=>{sets=[];saveSets();renderSetList();newSet();}); }
+    function showConfirm(title,text,yesAction){ document.getElementById('modalTitle').textContent=title; document.getElementById('modalText').textContent=text; document.getElementById('modalYes').onclick=()=>{closeModal();yesAction();}; document.getElementById('modal').classList.remove('hidden'); }
+    function closeModal(){ document.getElementById('modal').classList.add('hidden'); }
+    function val(id){return document.getElementById(id).value.trim();}
+    function escapeHtml(str=''){return String(str).replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\'':'&#39;','"':'&quot;'}[c]));}
+    function isUrl(s=''){return /^https?:\/\//i.test(s);}
+
+    function openSetup(){
+      loadSets(); const select=document.getElementById('setupSet'); select.innerHTML='';
+      allSets().forEach(s=>{ const opt=document.createElement('option'); opt.value=s.id; opt.textContent=`${s.name} (${s.words.length} words)`; select.appendChild(opt); });
+      renderTeamFields(); showScreen('setupScreen');
+    }
+    function renderTeamFields(){
+      const n=parseInt(document.getElementById('setupTeams').value||2); const box=document.getElementById('teamFields'); box.innerHTML='';
+      for(let i=0;i<n;i++){ const d=document.createElement('div'); d.innerHTML=`<label>Team ${i+1}</label><input id="teamName${i}" value="Team ${i+1}" />`; box.appendChild(d); }
+    }
+    function startGame(){
+      const selectedId=document.getElementById('setupSet').value; const set=allSets().find(s=>s.id===selectedId) || defaultSet;
+      const teamCount=parseInt(document.getElementById('setupTeams').value); const names=[];
+      for(let i=0;i<teamCount;i++) names.push(val('teamName'+i)||`Team ${i+1}`);
+      game={
+        set, mode:document.getElementById('setupMode').value, totalTime:parseInt(document.getElementById('setupTimer').value), timeLeft:parseInt(document.getElementById('setupTimer').value),
+        teams:names.map(n=>({name:n,score:0})), currentTeam:0, qIndex:0, questions:makeQuestions(set.words, document.getElementById('setupMode').value), currentQuestion:null
+      };
+      if(game.questions.length<1){alert('This set has no questions.');return;}
+      showScreen('gameScreen'); renderScoreBoard(); startGameTimer(); nextQuestion();
+    }
+    function makeQuestions(words, mode){
+      let arr=[...words].sort(()=>Math.random()-.5).map(w=>({word:w, mode: mode==='mixed'?['picture','meaning','spelling'][Math.floor(Math.random()*3)]:mode}));
+      return arr;
+    }
+    function startGameTimer(){
+      clearInterval(gameInterval); updateTimerDisplay();
+      gameInterval=setInterval(()=>{ game.timeLeft--; updateTimerDisplay(); if(game.timeLeft<=10 && game.timeLeft>0) playTone('warn'); if(game.timeLeft<=0) endGame(); },1000);
+    }
+    function updateTimerDisplay(){ document.getElementById('timerPill').textContent=formatTime(game.timeLeft); }
+    function formatTime(s){ s=Math.max(0,s); return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; }
+    function nextQuestion(){
+      answerLocked=false; clearInterval(questionInterval);
+      if(game.qIndex>=game.questions.length){ game.questions=makeQuestions(game.set.words, game.mode); game.qIndex=0; }
+      game.currentQuestion=game.questions[game.qIndex++]; questionStart=Date.now();
+      renderQuestion(game.currentQuestion); renderScoreBoard(); updateQuestionTimer();
+      questionInterval=setInterval(updateQuestionTimer,250);
+    }
+    function updateQuestionTimer(){
+      const elapsed=Math.floor((Date.now()-questionStart)/1000);
+      const msg= elapsed<=10 ? `Answer quickly! ${10-elapsed} seconds left for +5 stars` : `Correct answer now gives +3 stars. Keep going!`;
+      document.getElementById('questionTimer').textContent=msg;
+    }
+    function renderQuestion(q){
+      document.getElementById('turnPill').textContent=`Current Turn: ${game.teams[game.currentTeam].name}`;
+      document.getElementById('progressPill').textContent=`Question ${game.qIndex}`;
+      const w=q.word; const modeText = q.mode==='picture'?'Picture to Word':q.mode==='meaning'?'Word to Meaning':'Spelling Challenge';
+      document.getElementById('modeLabel').textContent=modeText;
+      const visual=document.getElementById('promptVisual'); visual.innerHTML=''; visual.className='prompt-icon';
+      let prompt='', sub='Choose the best answer.';
+      let correct='', choices=[];
+      if(q.mode==='picture'){
+        setVisual(visual,w.image); prompt='What is this?'; sub='Choose the correct English word.'; correct=w.word; choices=[w.word,...w.wrong];
+      } else if(q.mode==='meaning'){
+        visual.textContent='💡'; prompt=w.word; sub='Choose the correct meaning.'; correct=w.meaning; choices=[w.meaning,...meaningWrongs(w)];
+      } else {
+        setVisual(visual,w.image); prompt=w.meaning; sub='Choose the correctly spelled word.'; correct=w.word; choices=[w.word,...spellingWrongs(w.word)];
+      }
+      document.getElementById('promptText').textContent=prompt; document.getElementById('promptSub').textContent=sub;
+      renderAnswers(shuffle(choices), correct);
+    }
+    function setVisual(el,img){
+      if(isUrl(img)){ const im=document.createElement('img'); im.src=img; im.alt='Vocabulary picture'; im.className='prompt-image'; im.onerror=()=>{el.textContent='🖼️'}; el.appendChild(im); }
+      else el.textContent=img||'🖼️';
+    }
+    function meaningWrongs(w){
+      const pool=game.set.words.filter(x=>x.word!==w.word).map(x=>x.meaning); return shuffle(pool).slice(0,3);
+    }
+    function spellingWrongs(word){
+      const clean=word.trim();
+      let a=clean.length>3 ? clean.slice(0,-1) : clean+'e';
+      let b=clean.length>2 ? clean[0]+clean.slice(2) : clean+'s';
+      let c=clean.split('').reverse().join('');
+      const extras=game.set.words.filter(x=>x.word!==word).map(x=>x.word);
+      return shuffle([...new Set([a,b,c,...extras].filter(x=>x && x.toLowerCase()!==clean.toLowerCase()))]).slice(0,3);
+    }
+    function renderAnswers(choices, correct){
+      const box=document.getElementById('answers'); box.innerHTML=''; const keys=['Q','W','E','R'];
+      choices.forEach((choice,i)=>{
+        const btn=document.createElement('button'); btn.className='answer-btn'; btn.innerHTML=`<span class="keytag">${keys[i]}</span>${escapeHtml(choice)}`;
+        btn.onclick=()=>answer(choice,correct,btn); box.appendChild(btn);
+      });
+    }
+    function answer(choice, correct, btn){
+      if(answerLocked) return; answerLocked=true; clearInterval(questionInterval);
+      const ok=String(choice).toLowerCase()===String(correct).toLowerCase();
+      if(ok){
+        const elapsed=(Date.now()-questionStart)/1000; const pts=elapsed<=10?5:3; game.teams[game.currentTeam].score+=pts; btn.classList.add('correct'); playTone('correct'); showFeedback(randomMsg(['Great job!','Amazing!','Excellent!','You got it!']),`+${pts} ⭐`); flyingStars(pts);
+      }else{ btn.classList.add('wrong'); playTone('wrong'); showFeedback(randomMsg(['Try again!','Keep going!','Good effort!']),'0 ⭐'); revealCorrect(correct); }
+      setTimeout(()=>{ game.currentTeam=(game.currentTeam+1)%game.teams.length; nextQuestion(); },1200);
+    }
+    function revealCorrect(correct){ [...document.querySelectorAll('.answer-btn')].forEach(b=>{ if(b.textContent.replace(/[QWER]/,'').trim().toLowerCase().includes(String(correct).toLowerCase())) b.classList.add('correct'); }); }
+    function showFeedback(msg,pts){ const d=document.createElement('div'); d.className='feedback'; d.innerHTML=`${msg}<br><span style="font-size:.65em">${pts}</span>`; document.body.appendChild(d); setTimeout(()=>d.remove(),900); }
+    function flyingStars(count){
+      const board=document.querySelectorAll('.team-score')[game.currentTeam]; if(!board)return; const rect=board.getBoundingClientRect();
+      for(let i=0;i<count;i++){ const s=document.createElement('div'); s.className='flying-star'; s.textContent='⭐'; s.style.left=(window.innerWidth/2 + Math.random()*60-30)+'px'; s.style.top=(window.innerHeight/2 + Math.random()*60-30)+'px'; s.style.setProperty('--dx',(rect.left-window.innerWidth/2+40+Math.random()*50)+'px'); s.style.setProperty('--dy',(rect.top-window.innerHeight/2+20+Math.random()*30)+'px'); document.body.appendChild(s); setTimeout(()=>s.remove(),850); }
+    }
+    function renderScoreBoard(){
+      const box=document.getElementById('scoreBoard'); box.innerHTML='';
+      game.teams.forEach((t,i)=>{ const div=document.createElement('div'); div.className='team-score'+(i===game.currentTeam?' active':''); div.innerHTML=`<div class="team-row"><span>${escapeHtml(t.name)}</span><span>${t.score} ⭐</span></div><div class="stars">${'⭐'.repeat(Math.min(t.score,60))}</div>`; box.appendChild(div); });
+    }
+    function confirmEndGame(){ showConfirm('End Game','Do you want to end the game and show the final leaderboard?',endGame); }
+    function endGame(){
+      clearInterval(gameInterval); clearInterval(questionInterval); if(!game) return;
+      const max=Math.max(...game.teams.map(t=>t.score)); const winners=game.teams.filter(t=>t.score===max).map(t=>t.name);
+      document.getElementById('winnerText').textContent = winners.length>1 ? `It's a tie: ${winners.join(' & ')}!` : `Winner: ${winners[0]}!`;
+      const list=document.getElementById('finalScores'); list.innerHTML='';
+      [...game.teams].sort((a,b)=>b.score-a.score).forEach((t,i)=>{ const row=document.createElement('div'); row.className='result-row'; row.innerHTML=`<span>${i+1}. ${escapeHtml(t.name)}</span><span>${t.score} ⭐</span>`; list.appendChild(row); });
+      showScreen('resultScreen'); playTone('win'); launchConfetti();
+    }
+    function launchConfetti(){
+      const colors=['#facc15','#22c55e','#3b82f6','#ec4899','#f97316','#8b5cf6'];
+      for(let i=0;i<90;i++){ const c=document.createElement('div'); c.className='confetti'; c.style.left=Math.random()*100+'vw'; c.style.background=colors[Math.floor(Math.random()*colors.length)]; c.style.animationDelay=Math.random()*1.2+'s'; c.style.transform=`rotate(${Math.random()*360}deg)`; document.body.appendChild(c); setTimeout(()=>c.remove(),3600); }
+    }
+    function shuffle(a){ return [...a].sort(()=>Math.random()-.5); }
+    function randomMsg(a){ return a[Math.floor(Math.random()*a.length)]; }
+    document.addEventListener('keydown',e=>{
+      if(document.getElementById('gameScreen').classList.contains('hidden')) return;
+      const map={q:0,w:1,e:2,r:3}; const idx=map[e.key.toLowerCase()]; if(idx!==undefined){ const b=document.querySelectorAll('.answer-btn')[idx]; if(b)b.click(); }
+    });
+    loadSets();
+  </script>
+</body>
+</html>
